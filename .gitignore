@@ -1,0 +1,41 @@
+# ---- Build output ----
+Debug/
+Release/
+build/
+*.o
+*.d
+*.elf
+*.bin
+*.hex
+*.map
+*.list
+
+# ---- STM32CubeIDE / Eclipse ----
+.metadata/
+.settings/
+.recommenders/
+.apt_generated/
+.apt_generated_test/
+*.launch
+RemoteSystemsTempFiles/
+.externalToolBuilders/
+
+# ---- Editor / backup files ----
+*.tmp
+*.bak
+*.swp
+*~
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+
+# CubeMX bookkeeping
+.mxproject
+
+# FreeRTOS trace/debug logs (if you use Trace/TAD)
+FreeRTOS_TAD_logs/
+
+# PDF Reports
+*.pdf
+

@@ -1,0 +1,21 @@
+# Normalize all text files to LF in the repo
+* text=auto eol=lf
+
+# Source / config files: force LF
+*.c      text eol=lf
+*.h      text eol=lf
+*.s      text eol=lf
+*.ld     text eol=lf
+*.ioc    text eol=lf
+*.md     text eol=lf
+Makefile text eol=lf
+*.cmake  text eol=lf
+*.txt    text eol=lf
+
+# Treat build artifacts / binaries as binary (never convert)
+*.elf    binary
+*.bin    binary
+*.hex    binary
+*.o      binary
+*.a      binary
+
