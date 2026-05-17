@@ -4,6 +4,7 @@
 #include "gps.h"
 #include "cmsis_os.h"
 #include <string.h>
+#include "stm32h7xx_hal.h"
 
 #define BYTES_WAIT_MS    3000U
 #define SENTENCE_WAIT_MS 3000U

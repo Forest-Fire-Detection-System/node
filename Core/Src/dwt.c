@@ -1,6 +1,7 @@
 #include "dwt.h"
 #include "stm32h7xx_hal.h"
 #include "logs.h"
+#include <stdio.h>
 
 void DWT_Init(void) {
 	CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
@@ -10,7 +11,6 @@ void DWT_Init(void) {
 	uint32_t a = DWT->CYCCNT;
 	__NOP();
 	uint32_t b = DWT->CYCCNT;
-	int res = a - b;
 	printf("DWT delta: %lu cycles\n", (unsigned long) (b - a));
 }
 

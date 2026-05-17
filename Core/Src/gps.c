@@ -4,6 +4,7 @@
 #include "cmsis_os.h"
 #include "FreeRTOS.h"
 #include <string.h>
+#include "stm32h7xx_hal.h"
 
 #define GPS_FIX_STALE_THRESHOLD_MS  5000U
 

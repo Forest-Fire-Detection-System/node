@@ -61,7 +61,7 @@ extern UART_HandleTypeDef huart3;
 void SystemClock_Config(void);
 void MX_FREERTOS_Init(void);
 /* USER CODE BEGIN PFP */
-
+void print_banner();
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/

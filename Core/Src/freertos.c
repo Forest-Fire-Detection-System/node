@@ -28,6 +28,7 @@
 /* USER CODE BEGIN Includes */
 #include "telemetry.h"
 #include "test_mlx90640.h"
+#include "test_air530.h"
 #include "colours.h"
 #include "logs.h"
 #include "camera.h"

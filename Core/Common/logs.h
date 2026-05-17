@@ -2,6 +2,7 @@
 #define COMMON_LOGS_H_
 
 #include "colours.h"
+#include <stdio.h>
 
 #define LOG_STATUS(color, fmt, ...) \
     printf(ANSI_BOLD color "[ STATUS ] " fmt ANSI_RESET "\n", ##__VA_ARGS__)
