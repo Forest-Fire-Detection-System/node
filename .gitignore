@@ -36,6 +36,6 @@ Thumbs.db
 # FreeRTOS trace/debug logs (if you use Trace/TAD)
 FreeRTOS_TAD_logs/
 
-# PDF Reports
-*.pdf
-
+# CubeMX Reports
+ForestFireDetectionSystem.txt
+ForestFireDetectionSystem.pdf
