@@ -25,4 +25,6 @@ void GPS_GetSnapshot(gps_snapshot_t *out);
 
 uint32_t GPS_GetTimeToFirstFixMs(void);
 
+uint32_t GPS_GetLastParseTick(void);
+
 #endif /* INC_GPS_H_ */

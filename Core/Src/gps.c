@@ -5,6 +5,7 @@
 #include "FreeRTOS.h"
 #include <string.h>
 #include "stm32h7xx_hal.h"
+#include <stdio.h>
 
 #define GPS_FIX_STALE_THRESHOLD_MS  5000U
 
@@ -12,6 +13,7 @@ extern osMutexId_t gpsMutexHandle;
 
 static lwgps_t s_lwgps;
 static uint32_t s_last_fix_tick;
+static uint32_t s_last_parse_tick;
 static uint32_t s_boot_tick;
 static uint32_t s_first_fix_ms;
 static bool s_ever_had_fix;
@@ -33,14 +35,18 @@ int GPS_Init(void) {
 void GPS_ProcessBytes(void) {
 	uint8_t buf[64];
 	size_t n = Air530_UARTReadBytes(buf, sizeof(buf), 1000);
-	if (n == 0)
+	if (n == 0) {
 		return;
+	}
 
 	osMutexAcquire(gpsMutexHandle, osWaitForever);
 	lwgps_process(&s_lwgps, buf, n);
+	s_last_parse_tick = HAL_GetTick();
 
-	if (s_lwgps.is_valid) {
-		s_last_fix_tick = HAL_GetTick();
+	bool is_gps_ready = s_lwgps.is_valid && s_lwgps.sats_in_use >= 3
+			&& (s_lwgps.latitude != 0.0f || s_lwgps.longitude != 0.0f);
+	if (is_gps_ready) {
+		s_last_fix_tick = s_last_parse_tick;
 		if (!s_ever_had_fix) {
 			s_ever_had_fix = true;
 			s_first_fix_ms = s_last_fix_tick - s_boot_tick;
@@ -78,4 +84,11 @@ uint32_t GPS_GetTimeToFirstFixMs(void) {
 	uint32_t ttff = s_first_fix_ms;
 	osMutexRelease(gpsMutexHandle);
 	return ttff;
+}
+
+uint32_t GPS_GetLastParseTick(void) {
+	osMutexAcquire(gpsMutexHandle, osWaitForever);
+	uint32_t t = s_last_parse_tick;
+	osMutexRelease(gpsMutexHandle);
+	return t;
 }

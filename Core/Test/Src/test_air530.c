@@ -18,13 +18,11 @@ static void test_uart_receives_bytes(void) {
 	bool saw_update = false;
 
 	while ((HAL_GetTick() - start) < BYTES_WAIT_MS) {
-		gps_snapshot_t snap;
-		GPS_GetSnapshot(&snap);
-		if (snap.age_ms < 2000) {
+		GPS_ProcessBytes();
+		if (GPS_GetLastParseTick() != 0) {
 			saw_update = true;
 			break;
 		}
-		osDelay(100);
 	}
 
 	TEST_ASSERT(saw_update,
@@ -42,6 +40,7 @@ static void test_nmea_parsing_basic(void) {
 	bool saw_sat_count = false;
 
 	while ((HAL_GetTick() - start) < SENTENCE_WAIT_MS) {
+		GPS_ProcessBytes();
 		gps_snapshot_t snap;
 		GPS_GetSnapshot(&snap);
 		if (snap.age_ms != UINT32_MAX) {
@@ -68,6 +67,7 @@ static void test_fix_quality_if_available(void) {
 	gps_snapshot_t snap = { 0 };
 
 	while ((HAL_GetTick() - start) < FIX_WAIT_MS) {
+		GPS_ProcessBytes();
 		GPS_GetSnapshot(&snap);
 		if (snap.fix_state == GPS_FIX_VALID)
 			break;

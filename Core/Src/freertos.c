@@ -43,8 +43,13 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define EVT_INIT_DONE   (1u << 0)
-#define EVT_TESTS_DONE  (1u << 1)
+#define EVT_CAMERA_INIT_DONE  (1u << 0)
+#define EVT_GPS_INIT_DONE     (1u << 1)
+#define EVT_LORA_INIT_DONE    (1u << 2)
+#define EVT_TESTS_DONE        (1u << 3)
+
+#define EVT_ALL_SENSORS_READY (EVT_CAMERA_INIT_DONE | EVT_GPS_INIT_DONE)
+
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -226,14 +231,14 @@ void StartCameraTask(void *argument) {
 	/* USER CODE BEGIN StartCameraTask */
 	if (Camera_Init() != CAMERA_OK) {
 		LOG_STATUS(ANSI_RED, "Camera initialization failed in vCameraTask");
-		osEventFlagsSet(bootEventsHandle, EVT_INIT_DONE);
+		osEventFlagsSet(bootEventsHandle, EVT_CAMERA_INIT_DONE);
 		vTaskDelete(NULL);
 		for (;;) { /* Safety loop for vTaskDelete */
 		}
 	}
 	LOG_STATUS(ANSI_GREEN, "Camera OK");
 
-	osEventFlagsSet(bootEventsHandle, EVT_INIT_DONE);
+	osEventFlagsSet(bootEventsHandle, EVT_CAMERA_INIT_DONE);
 
 	static float frame[CAMERA_PIXEL_COUNT];
 
@@ -270,11 +275,15 @@ void StartGPSTask(void *argument) {
 	/* USER CODE BEGIN StartGPSTask */
 	if (GPS_Init() != 0) {
 		LOG_STATUS(ANSI_RED, "GPS initialization failed");
+		osEventFlagsSet(bootEventsHandle, EVT_GPS_INIT_DONE);
 		vTaskDelete(NULL);
 		for (;;) {
 		}
 	}
 	LOG_STATUS(ANSI_GREEN, "GPS OK");
+	osEventFlagsSet(bootEventsHandle, EVT_GPS_INIT_DONE);
+	osEventFlagsWait(bootEventsHandle, EVT_TESTS_DONE, osFlagsWaitAny,
+	osWaitForever);
 
 	bool announced_ttff = false;
 	/* Infinite loop */
@@ -321,7 +330,7 @@ void StartLoRaTask(void *argument) {
 void StartTestTask(void *argument) {
 	/* USER CODE BEGIN StartTestTask */
 	/* Infinite loop */
-	osEventFlagsWait(bootEventsHandle, EVT_INIT_DONE, osFlagsWaitAny,
+	osEventFlagsWait(bootEventsHandle, EVT_ALL_SENSORS_READY, osFlagsWaitAll,
 	osWaitForever);
 
 	run_mlx90640_tests();
