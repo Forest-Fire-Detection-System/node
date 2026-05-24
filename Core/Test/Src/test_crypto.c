@@ -9,19 +9,20 @@ static void test_encrypt_decrypt_roundtrip(void) {
 	const char *name = "encrypt_decrypt_roundtrip";
 	TEST_BEGIN(name);
 
-	uint8_t plaintext[CRYPTO_PLAINTEXT_LEN] = { 0x00, /* state: Normal */
-	0x42, 0x9C, 0x40, 0x12, /* lat */
-	0xC1, 0x80, 0x00, 0x00, /* lon */
-	0x0B, 0xB8, /* max_temp */
-	0x64, /* battery */
-	0x12, 0x34, 0x56, 0x78 /* date_time */
+	uint8_t plaintext[CRYPTO_PLAINTEXT_LEN] __attribute__((aligned(4))) = {
+			0x00, /* state: Normal */
+			0x42, 0x9C, 0x40, 0x12, /* lat */
+			0xC1, 0x80, 0x00, 0x00, /* lon */
+			0x0B, 0xB8, /* max_temp */
+			0x64, /* battery */
+			0x12, 0x34, 0x56, 0x78 /* date_time */
 	};
 
-	uint8_t packet[CRYPTO_PACKET_LEN];
+	uint8_t packet[CRYPTO_PACKET_LEN] __attribute__((aligned(4)));
 	int rc = Crypto_EncryptPacket(plaintext, packet);
 	TEST_ASSERT(rc == 0, "encrypt failed: %d", rc);
 
-	uint8_t recovered[CRYPTO_PLAINTEXT_LEN];
+	uint8_t recovered[CRYPTO_PLAINTEXT_LEN] __attribute__((aligned(4)));
 	rc = Crypto_DecryptPacket(packet, recovered);
 	TEST_ASSERT(rc == 0, "decrypt failed: %d", rc);
 
@@ -35,7 +36,15 @@ static void test_tamper_detection(void) {
 	const char *name = "tamper_detection";
 	TEST_BEGIN(name);
 
-	uint8_t plaintext[CRYPTO_PLAINTEXT_LEN] = { 0x01, 0x02, 0x03, /* ... */};
+	uint8_t plaintext[CRYPTO_PLAINTEXT_LEN] __attribute__((aligned(4))) = {
+			0x00, /* state: Normal */
+			0x42, 0x9C, 0x40, 0x12, /* lat */
+			0xC1, 0x80, 0x00, 0x00, /* lon */
+			0x0B, 0xB8, /* max_temp */
+			0x64, /* battery */
+			0x12, 0x34, 0x56, 0x78 /* date_time */
+	};
+
 	uint8_t packet[CRYPTO_PACKET_LEN];
 	Crypto_EncryptPacket(plaintext, packet);
 

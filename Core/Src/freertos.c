@@ -35,6 +35,7 @@
 #include "camera.h"
 #include "gps.h"
 #include "air530_hal.h"
+#include "crypto.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -64,45 +65,69 @@
 /* USER CODE END Variables */
 /* Definitions for defaultTask */
 osThreadId_t defaultTaskHandle;
-const osThreadAttr_t defaultTask_attributes = { .name = "defaultTask",
-		.stack_size = 128 * 4, .priority = (osPriority_t) osPriorityNormal, };
+const osThreadAttr_t defaultTask_attributes = {
+  .name = "defaultTask",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
 /* Definitions for vCameraTask */
 osThreadId_t vCameraTaskHandle;
-const osThreadAttr_t vCameraTask_attributes =
-		{ .name = "vCameraTask", .stack_size = 8192 * 4, .priority =
-				(osPriority_t) osPriorityAboveNormal, };
+const osThreadAttr_t vCameraTask_attributes = {
+  .name = "vCameraTask",
+  .stack_size = 8192 * 4,
+  .priority = (osPriority_t) osPriorityAboveNormal,
+};
 /* Definitions for vGPSTask */
 osThreadId_t vGPSTaskHandle;
-const osThreadAttr_t vGPSTask_attributes = { .name = "vGPSTask", .stack_size =
-		512 * 4, .priority = (osPriority_t) osPriorityHigh, };
+const osThreadAttr_t vGPSTask_attributes = {
+  .name = "vGPSTask",
+  .stack_size = 512 * 4,
+  .priority = (osPriority_t) osPriorityHigh,
+};
 /* Definitions for vLoRaTask */
 osThreadId_t vLoRaTaskHandle;
-const osThreadAttr_t vLoRaTask_attributes = { .name = "vLoRaTask", .stack_size =
-		1024 * 4, .priority = (osPriority_t) osPriorityNormal, };
+const osThreadAttr_t vLoRaTask_attributes = {
+  .name = "vLoRaTask",
+  .stack_size = 1024 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
 /* Definitions for testTask */
 osThreadId_t testTaskHandle;
-const osThreadAttr_t testTask_attributes = { .name = "testTask", .stack_size =
-		2048 * 4, .priority = (osPriority_t) osPriorityLow, };
+const osThreadAttr_t testTask_attributes = {
+  .name = "testTask",
+  .stack_size = 2048 * 4,
+  .priority = (osPriority_t) osPriorityLow,
+};
 /* Definitions for TelemetryQueue */
 osMessageQueueId_t TelemetryQueueHandle;
-const osMessageQueueAttr_t TelemetryQueue_attributes = { .name =
-		"TelemetryQueue" };
+const osMessageQueueAttr_t TelemetryQueue_attributes = {
+  .name = "TelemetryQueue"
+};
 /* Definitions for i2c1Mutex */
 osMutexId_t i2c1MutexHandle;
-const osMutexAttr_t i2c1Mutex_attributes = { .name = "i2c1Mutex" };
+const osMutexAttr_t i2c1Mutex_attributes = {
+  .name = "i2c1Mutex"
+};
 /* Definitions for gpsMutex */
 osMutexId_t gpsMutexHandle;
-const osMutexAttr_t gpsMutex_attributes = { .name = "gpsMutex" };
+const osMutexAttr_t gpsMutex_attributes = {
+  .name = "gpsMutex"
+};
 /* Definitions for counterMutex */
 osMutexId_t counterMutexHandle;
-const osMutexAttr_t counterMutex_attributes = { .name = "counterMutex" };
+const osMutexAttr_t counterMutex_attributes = {
+  .name = "counterMutex"
+};
 /* Definitions for xCameraDMASemaphore */
 osSemaphoreId_t xCameraDMASemaphoreHandle;
-const osSemaphoreAttr_t xCameraDMASemaphore_attributes = { .name =
-		"xCameraDMASemaphore" };
+const osSemaphoreAttr_t xCameraDMASemaphore_attributes = {
+  .name = "xCameraDMASemaphore"
+};
 /* Definitions for bootEvents */
 osEventFlagsId_t bootEventsHandle;
-const osEventFlagsAttr_t bootEvents_attributes = { .name = "bootEvents" };
+const osEventFlagsAttr_t bootEvents_attributes = {
+  .name = "bootEvents"
+};
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -133,78 +158,74 @@ void vApplicationStackOverflowHook(xTaskHandle xTask, char *pcTaskName) {
 /* USER CODE END 4 */
 
 /**
- * @brief  FreeRTOS initialization
- * @param  None
- * @retval None
- */
+  * @brief  FreeRTOS initialization
+  * @param  None
+  * @retval None
+  */
 void MX_FREERTOS_Init(void) {
-	/* USER CODE BEGIN Init */
+  /* USER CODE BEGIN Init */
 
-	/* USER CODE END Init */
-	/* Create the mutex(es) */
-	/* creation of i2c1Mutex */
-	i2c1MutexHandle = osMutexNew(&i2c1Mutex_attributes);
+  /* USER CODE END Init */
+  /* Create the mutex(es) */
+  /* creation of i2c1Mutex */
+  i2c1MutexHandle = osMutexNew(&i2c1Mutex_attributes);
 
-	/* creation of gpsMutex */
-	gpsMutexHandle = osMutexNew(&gpsMutex_attributes);
+  /* creation of gpsMutex */
+  gpsMutexHandle = osMutexNew(&gpsMutex_attributes);
 
-	/* creation of counterMutex */
-	counterMutexHandle = osMutexNew(&counterMutex_attributes);
+  /* creation of counterMutex */
+  counterMutexHandle = osMutexNew(&counterMutex_attributes);
 
-	/* USER CODE BEGIN RTOS_MUTEX */
+  /* USER CODE BEGIN RTOS_MUTEX */
 	/* add mutexes, ... */
-	/* USER CODE END RTOS_MUTEX */
+  /* USER CODE END RTOS_MUTEX */
 
-	/* Create the semaphores(s) */
-	/* creation of xCameraDMASemaphore */
-	xCameraDMASemaphoreHandle = osSemaphoreNew(1, 0,
-			&xCameraDMASemaphore_attributes);
+  /* Create the semaphores(s) */
+  /* creation of xCameraDMASemaphore */
+  xCameraDMASemaphoreHandle = osSemaphoreNew(1, 0, &xCameraDMASemaphore_attributes);
 
-	/* USER CODE BEGIN RTOS_SEMAPHORES */
+  /* USER CODE BEGIN RTOS_SEMAPHORES */
 	/* add semaphores, ... */
-	/* USER CODE END RTOS_SEMAPHORES */
+  /* USER CODE END RTOS_SEMAPHORES */
 
-	/* USER CODE BEGIN RTOS_TIMERS */
+  /* USER CODE BEGIN RTOS_TIMERS */
 	/* start timers, add new ones, ... */
-	/* USER CODE END RTOS_TIMERS */
+  /* USER CODE END RTOS_TIMERS */
 
-	/* Create the queue(s) */
-	/* creation of TelemetryQueue */
-	TelemetryQueueHandle = osMessageQueueNew(8, sizeof(TelemetryData_t),
-			&TelemetryQueue_attributes);
+  /* Create the queue(s) */
+  /* creation of TelemetryQueue */
+  TelemetryQueueHandle = osMessageQueueNew (8, sizeof(TelemetryData_t), &TelemetryQueue_attributes);
 
-	/* USER CODE BEGIN RTOS_QUEUES */
+  /* USER CODE BEGIN RTOS_QUEUES */
 	/* add queues, ... */
-	/* USER CODE END RTOS_QUEUES */
+  /* USER CODE END RTOS_QUEUES */
 
-	/* Create the thread(s) */
-	/* creation of defaultTask */
-	defaultTaskHandle = osThreadNew(StartDefaultTask, NULL,
-			&defaultTask_attributes);
+  /* Create the thread(s) */
+  /* creation of defaultTask */
+  defaultTaskHandle = osThreadNew(StartDefaultTask, NULL, &defaultTask_attributes);
 
-	/* creation of vCameraTask */
-	vCameraTaskHandle = osThreadNew(StartCameraTask, NULL,
-			&vCameraTask_attributes);
+  /* creation of vCameraTask */
+  vCameraTaskHandle = osThreadNew(StartCameraTask, NULL, &vCameraTask_attributes);
 
-	/* creation of vGPSTask */
-	vGPSTaskHandle = osThreadNew(StartGPSTask, NULL, &vGPSTask_attributes);
+  /* creation of vGPSTask */
+  vGPSTaskHandle = osThreadNew(StartGPSTask, NULL, &vGPSTask_attributes);
 
-	/* creation of vLoRaTask */
-	vLoRaTaskHandle = osThreadNew(StartLoRaTask, NULL, &vLoRaTask_attributes);
+  /* creation of vLoRaTask */
+  vLoRaTaskHandle = osThreadNew(StartLoRaTask, NULL, &vLoRaTask_attributes);
 
-	/* creation of testTask */
-	testTaskHandle = osThreadNew(StartTestTask, NULL, &testTask_attributes);
+  /* creation of testTask */
+  testTaskHandle = osThreadNew(StartTestTask, NULL, &testTask_attributes);
 
-	/* USER CODE BEGIN RTOS_THREADS */
+  /* USER CODE BEGIN RTOS_THREADS */
 	/* add threads, ... */
-	/* USER CODE END RTOS_THREADS */
+  /* USER CODE END RTOS_THREADS */
 
-	/* creation of bootEvents */
-	bootEventsHandle = osEventFlagsNew(&bootEvents_attributes);
+  /* creation of bootEvents */
+  bootEventsHandle = osEventFlagsNew(&bootEvents_attributes);
 
-	/* USER CODE BEGIN RTOS_EVENTS */
+  /* USER CODE BEGIN RTOS_EVENTS */
 	/* add events, ... */
-	/* USER CODE END RTOS_EVENTS */
+  /* USER CODE END RTOS_EVENTS */
 
 }
 
@@ -217,14 +238,15 @@ void MX_FREERTOS_Init(void) {
  * @retval None
  */
 /* USER CODE END Header_StartDefaultTask */
-void StartDefaultTask(void *argument) {
-	/* USER CODE BEGIN StartDefaultTask */
+void StartDefaultTask(void *argument)
+{
+  /* USER CODE BEGIN StartDefaultTask */
 	/* Infinite loop */
 	for (;;) {
 		HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_14);
 		osDelay(500);
 	}
-	/* USER CODE END StartDefaultTask */
+  /* USER CODE END StartDefaultTask */
 }
 
 /* USER CODE BEGIN Header_StartCameraTask */
@@ -234,8 +256,9 @@ void StartDefaultTask(void *argument) {
  * @retval None
  */
 /* USER CODE END Header_StartCameraTask */
-void StartCameraTask(void *argument) {
-	/* USER CODE BEGIN StartCameraTask */
+void StartCameraTask(void *argument)
+{
+  /* USER CODE BEGIN StartCameraTask */
 	if (Camera_Init() != CAMERA_OK) {
 		LOG_STATUS(ANSI_RED, "Camera initialization failed in vCameraTask");
 		osEventFlagsSet(bootEventsHandle, EVT_CAMERA_INIT_DONE);
@@ -268,7 +291,7 @@ void StartCameraTask(void *argument) {
 			LOG_CAMERA_TEMP(ANSI_YELLOW, "WARNING", max);
 		}
 	}
-	/* USER CODE END StartCameraTask */
+  /* USER CODE END StartCameraTask */
 }
 
 /* USER CODE BEGIN Header_StartGPSTask */
@@ -278,8 +301,9 @@ void StartCameraTask(void *argument) {
  * @retval None
  */
 /* USER CODE END Header_StartGPSTask */
-void StartGPSTask(void *argument) {
-	/* USER CODE BEGIN StartGPSTask */
+void StartGPSTask(void *argument)
+{
+  /* USER CODE BEGIN StartGPSTask */
 	if (GPS_Init() != 0) {
 		LOG_STATUS(ANSI_RED, "GPS initialization failed");
 		osEventFlagsSet(bootEventsHandle, EVT_GPS_INIT_DONE);
@@ -308,7 +332,7 @@ void StartGPSTask(void *argument) {
 		}
 	}
 
-	/* USER CODE END StartGPSTask */
+  /* USER CODE END StartGPSTask */
 }
 
 /* USER CODE BEGIN Header_StartLoRaTask */
@@ -318,13 +342,15 @@ void StartGPSTask(void *argument) {
  * @retval None
  */
 /* USER CODE END Header_StartLoRaTask */
-void StartLoRaTask(void *argument) {
-	/* USER CODE BEGIN StartLoRaTask */
+void StartLoRaTask(void *argument)
+{
+  /* USER CODE BEGIN StartLoRaTask */
+
 	/* Infinite loop */
 	for (;;) {
 		osDelay(1);
 	}
-	/* USER CODE END StartLoRaTask */
+  /* USER CODE END StartLoRaTask */
 }
 
 /* USER CODE BEGIN Header_StartTestTask */
@@ -334,8 +360,9 @@ void StartLoRaTask(void *argument) {
  * @retval None
  */
 /* USER CODE END Header_StartTestTask */
-void StartTestTask(void *argument) {
-	/* USER CODE BEGIN StartTestTask */
+void StartTestTask(void *argument)
+{
+  /* USER CODE BEGIN StartTestTask */
 	/* Infinite loop */
 	osEventFlagsWait(bootEventsHandle, EVT_ALL_SENSORS_READY, osFlagsWaitAll,
 	osWaitForever);
@@ -349,7 +376,7 @@ void StartTestTask(void *argument) {
 
 	for (;;) {
 	}
-	/* USER CODE END StartTestTask */
+  /* USER CODE END StartTestTask */
 }
 
 /* Private application code --------------------------------------------------*/
