@@ -39,3 +39,7 @@ FreeRTOS_TAD_logs/
 # CubeMX Reports
 ForestFireDetectionSystem.txt
 ForestFireDetectionSystem.pdf
+
+# Secrets
+secrets.h
+.secrets

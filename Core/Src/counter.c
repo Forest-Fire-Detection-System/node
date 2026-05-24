@@ -14,7 +14,7 @@ typedef struct __attribute__((aligned(16))) {
 	uint32_t reserved[2];
 } counter_flash_t;
 
-extern osMutexId_t counterMutexHandle; /* add in CubeMX */
+extern osMutexId_t counterMutexHandle;
 
 static uint32_t s_boot_epoch;
 static uint32_t s_in_boot_count;
